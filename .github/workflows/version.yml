@@ -1,7 +1,7 @@
 name: Version
 
 # Every push to main is a release: tests, then VERSION becomes a calendar version
-# (YYYY.MM.DD.N, Europe/Amsterdam), committed and tagged v<VERSION>, then the CLI
+# (YYYY.MM.DD.<aantal commits>, Europe/Amsterdam), committed and tagged v<VERSION>, then the CLI
 # binaries are published as GitHub release <VERSION>.
 # Same scheme as the other repos (template: D:\Project\windowsscripts\templates\version-bump.yml).
 # Pushes made with GITHUB_TOKEN do not start other workflows, so the release is built here.
@@ -51,10 +51,9 @@ jobs:
              && ! git diff --quiet "$BEFORE" "$AFTER" -- VERSION; then
             new="$cur"
             echo "VERSION was changed in this push; tagging it as is."
-          elif [[ "$cur" =~ ^${today//./\\.}\.([0-9]+)$ ]]; then
-            new="${today}.$((10#${BASH_REMATCH[1]} + 1))"
           else
-            new="${today}.1"
+            # Laatste getal = aantal commits (doorlopend), inclusief deze versiecommit
+            new="${today}.$(( $(git rev-list --count HEAD) + 1 ))"
           fi
           echo "$new" > VERSION
           echo "version=$new" >> "$GITHUB_OUTPUT"
